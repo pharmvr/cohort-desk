@@ -192,3 +192,20 @@ test('a later protocol change retains enrollment and keeps enrolled people out o
   assert.deepEqual(trial.next(after, 'A-017'), []);
   assert.deepEqual(trial.next(after, 'B-001'), []);
 });
+
+test('every permitted transition preserves cohort evidence and changes only its own milestone', () => {
+  const initial = trial.seed();
+  for (const state of [initial, trial.approveMapping(initial)]) {
+    for (const row of state.people) {
+      const before = trial.summary(state, row.site);
+      for (const stage of trial.next(state, row.id)) {
+        const after = trial.advance(state, row.id, stage, 'Synthetic review');
+        const counts = trial.summary(after, row.site);
+        assert.equal(counts.total, before.total);
+        assert.equal(counts.matched, before.matched);
+        assert.equal(counts.screened - before.screened, Number(stage === 'Screening'));
+        assert.equal(counts.enrolled - before.enrolled, Number(stage === 'Enrolled'));
+      }
+    }
+  }
+});
