@@ -1,0 +1,6 @@
+release/
+.DS_Store
+node_modules/
+.env*
+.openai/
+*.log
