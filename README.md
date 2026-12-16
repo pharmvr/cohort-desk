@@ -4,6 +4,8 @@
 
 ## Run the demo
 
+Open the [live GitHub Pages demo](https://pharmvr.github.io/cohort-desk/) and select **Try the live example**. Drag the glove across the comparison to preview the fix, then open the evidence to review which records would change.
+
 Extract `cohort-desk.zip` and open `index.html` in a modern browser. Keep all files together. From a source checkout, open [dist/index.html](dist/index.html) directly. The dashboard runs locally without an API key, package installation or external service.
 
 Use only the supplied synthetic records and fictional events. The workspace simulates multiple roles in one browser. Anyone with the files can inspect the full dataset. It has no production permissions, clinical validation, live hospital connections or cross-hospital identity matching.
@@ -19,7 +21,7 @@ Start from a fresh demo. The initial **Overview** shows 12 enrollments against a
 | C · Hyderabad South | 23 | 5 | Eight screens failed, six for the same renal criterion. |
 
 1. **Check the mapping at Chennai.** Preview the correction from local code `RENAL_24` to the demo's shared `EGFR` concept. Approve it. The count goes from 8 to 19 while enrollments stay at 3. The eleven affected records are A-001 through A-011. Source observations and protocol thresholds stay fixed.
-2. **Work the Site queue.** Find B-001 and assign a reviewer. The unassigned backlog falls from 16 to 15. Open a screening failure at Hyderabad to inspect its recorded reason. Historical screening outcomes can differ from a match against the earlier EHR evidence.
+2. **Open Candidates.** Find B-001 and assign a reviewer. The unassigned backlog falls from 16 to 15. Open a screening failure at Hyderabad to inspect its recorded reason. Historical screening outcomes can differ from a match against the earlier EHR evidence.
 3. **Reconcile a study event.** In **Data feeds**, use the EDC sample to enroll A-016, which has already passed screening. Chennai reaches 4 enrollments. Replay the same file and check that the total stays at 4. The IRT sample records randomization separately for A-017.
 4. **Trace the change.** Open **Activity** to inspect the site, action and affected record. Try an alternative threshold in **Protocol** and review the resulting cohort. A rule change creates a new version and retains recruitment history.
 

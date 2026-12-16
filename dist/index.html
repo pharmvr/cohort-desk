@@ -4,19 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cohort Desk · T2DM-01</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="interface.css">
 <script defer src="engine.js"></script>
 <script defer src="query.js"></script>
 <script defer src="queue.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><div class="bar">
-<div class="brand"><b aria-hidden="true">✳</b> Cohort Desk</div>
-<nav id="nav" aria-label="Study tools"></nav>
-<span class="demo">Synthetic study</span>
+<a class="skip-link" href="#app">Skip to content</a>
+<header class="site-header"><div class="bar">
+<button class="brand" type="button" onclick="navigate(0)" aria-label="Cohort Desk home">
+  <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+  Cohort Desk
+</button>
+<span class="demo">Fictional study</span>
 </div></header>
-<main id="app"></main>
+<nav id="nav" class="study-dock" aria-label="Study tools"></nav>
+<main id="app" tabindex="-1"></main>
 <dialog id="panel" aria-labelledby="dialogTitle"></dialog>
 <div id="toast" role="status"></div>
 </body></html>

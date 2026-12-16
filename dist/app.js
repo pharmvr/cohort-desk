@@ -3,7 +3,13 @@ const key = 'cohort-desk-v1';
 const app = document.getElementById('app');
 const panel = document.getElementById('panel');
 const nav = document.getElementById('nav');
-const pages = ['Overview','Site queue','Protocol','Data feeds','Activity'];
+const pages = [
+  ['Overview', 'overview'],
+  ['Candidates', 'candidates'],
+  ['Protocol', 'protocol'],
+  ['Data feeds', 'feeds'],
+  ['Activity', 'activity']
+];
 let state = Trial.seed();
 let page = 0, site = 'all', filter = 'all', timer;
 let draft;
@@ -46,6 +52,7 @@ function navigate(index) {
   page = index;
   if (page === 1) {site = 'all'; filter = 'all';}
   render();
+  app.focus({ preventScroll: true });
   window.scrollTo(0,0);
 }
 function goQueue(id = 'all',status = 'all') {
@@ -54,7 +61,17 @@ function goQueue(id = 'all',status = 'all') {
   page = 1;
   panel.close();
   render();
+  app.focus({ preventScroll: true });
   window.scrollTo(0,0);
+}
+function openDemo() {
+  const slider = document.getElementById('mapping-slider');
+  const comparison = document.getElementById('mapping-preview');
+  (slider || document.getElementById('case-title')).focus({ preventScroll: true });
+  comparison.scrollIntoView({
+    block: 'center',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  });
 }
 function heading(title,subtitle,buttons='') {
   return `<div class="row"><div><h1>${title}</h1><p class="sub">${subtitle}</p></div><div class="tools">${buttons}</div></div>`;
@@ -63,25 +80,108 @@ function overview() {
   const totals = Trial.summary(state);
   const goal = state.sites.reduce((n,s)=>n+s.target,0);
   const pct = Math.round(totals.enrolled/goal*100);
-  const groups = [['Potential matches',totals.matched,'#168d79'],['Needs verification',totals.verify,'#eab354'],['Rule failed',totals.failed,'#a2b1c3']];
   const [a,b,c] = state.sites.map(s=>Trial.summary(state,s.id));
   const reasons = new Map();
   for (const p of state.people.filter(p=>p.site==='C' && p.stage==='Screen failed')) {
     reasons.set(p.reason,(reasons.get(p.reason)||0)+1);
   }
   const [reason,count] = [...reasons].sort((x,y)=>y[1]-x[1])[0];
-  return heading('Recruitment overview','T2DM-01 &nbsp; / &nbsp; Type 2 diabetes &nbsp; · &nbsp; 15 Dec 2026',
-    `<button onclick="exportSummary()">Export CSV</button><button class="primary" onclick="ask()">Find a cohort</button>`) +
-  `<section class="stats">
-    <article class="hero"><div>Study enrollment<div class="big">${totals.enrolled} <span>/ ${goal}</span></div><small>${totals.screened} screened across 3 sites</small></div>
-      <div class="ring" style="--p:${Math.min(pct,100)}%"><strong>${pct}%</strong></div>
-    </article>
-    <article><div class="row"><h2>Pre-screening evidence</h2><small>${totals.total} records · all stages</small></div>
-      <div class="split">${groups.map(([,n,t])=>`<div style="--tone:${t};flex:${n}"></div>`).join('')}</div>
-      <div class="legend">${groups.map(([label,n,t])=>`<span style="--tone:${t}">${label}<b>${n}</b></span>`).join('')}</div>
-    </article>
+  const moving = new Set(Trial.preview(state));
+  const additional = moving.size;
+  const chennaiRecords = state.people
+    .filter(person => person.site === 'A')
+    .map(person => ({
+      status: Trial.evaluate(state, person).status,
+      moves: moving.has(person.id)
+    }));
+  const order = { Match: 0, Verify: 2, Failed: 3 };
+  const rank = record => record.moves ? 1 : order[record.status];
+  chennaiRecords.sort((first, second) => rank(first) - rank(second));
+  const columns = [['Match','Potential matches','matched'],['Verify','Needs verification','verify'],['Failed','Rule failed','failed']];
+  const siteTotals = [a,b,c];
+  const largestSite = Math.max(...siteTotals.map(site => site.total));
+  const projection = a.matched + additional;
+  return `<section class="overview-heading">
+    <div class="study-id">CLINICAL TRIAL RECRUITMENT</div>
+    <h1>Find potential<br> trial participants.</h1>
+    <p class="sub">See who may qualify, what’s holding up screening, and how enrollment is progressing across hospitals.</p>
+    <div class="tools intro-actions">
+      <button class="primary" onclick="openDemo()">Try the live example</button>
+      <button class="text-action" onclick="ask()">Search records</button>
+    </div>
   </section>
-  <div class="card"><div class="pad row"><h2>Site performance</h2><button class="link" onclick="navigate(2)">Protocol v${state.version}</button></div>
+  <section class="case-study" aria-labelledby="case-title">
+    <div class="case-copy">
+      <div class="study-id">LIVE EXAMPLE · CHENNAI CENTRAL</div>
+      <h2 id="case-title" tabindex="-1">${state.mapping ? 'Chennai’s matches are ready to review.' : 'Same test. Different code.'}</h2>
+      <p>${state.mapping ? 'The study recognizes Chennai’s kidney test. Coordinators can now review the matching records.' : 'The hospital and trial use different codes for the same kidney test. Drag the handle to see who could pass the initial checks if those codes were linked.'}</p>
+      <div class="tools">
+        <button class="case-button" onclick="mapping()">${state.mapping ? 'View lab evidence' : 'Review the evidence'}</button>
+        ${state.mapping ? `<button class="case-secondary" onclick="goQueue('A','Match')">Open matching records</button>` : ''}
+      </div>
+    </div>
+    <div class="case-chart" id="mapping-preview" data-state="current">
+      <div class="row case-chart-heading">
+        <h3>Candidate preview</h3>
+        <small>${a.total} patient records</small>
+      </div>
+      <div class="case-value" aria-live="polite">
+        <strong id="case-count">${a.matched}</strong>
+        <div><b>Potential matches</b><span id="case-caption">${state.mapping ? 'With the approved mapping' : 'Using the original lab codes'}</span></div>
+      </div>
+      <div class="record-grid" aria-hidden="true">
+        ${chennaiRecords.map(record => `<span class="record-tile ${record.status.toLowerCase()}${record.moves ? ' can-match' : ''}"></span>`).join('')}
+      </div>
+      <div class="record-legend">
+        <span class="match">Potential match</span><span class="verify">Needs a check</span><span class="failed">Doesn’t match</span>
+      </div>
+      ${state.mapping ? '' : `<div class="comparison">
+        <label for="mapping-slider">Drag to compare</label>
+        <input id="mapping-slider" type="range" min="0" max="1" step="1" value="0"
+          aria-valuetext="Original codes, ${a.matched} potential matches"
+          oninput="compareMapping(Number(this.value),${a.matched},${projection})">
+        <div class="comparison-labels">
+          <button id="case-current" aria-pressed="true" onclick="compareMapping(0,${a.matched},${projection})">Original codes</button>
+          <button id="case-proposed" aria-pressed="false" onclick="compareMapping(1,${a.matched},${projection})">Preview fix</button>
+        </div>
+      </div>`}
+      <p class="case-note">${state.mapping ? `${a.enrolled} enrolled at this hospital` : 'The preview shows possible matches. Enrollment is confirmed separately.'}</p>
+    </div>
+  </section>
+  <section class="study-metrics" aria-labelledby="study-metrics-title">
+    <div class="row metrics-heading"><h2 id="study-metrics-title">Study progress</h2><small>T2DM-01 · Type 2 diabetes</small></div>
+  <div class="ribbon">
+    <div><small>Participants enrolled</small><b>${totals.enrolled}<span> / ${goal}</span></b><div class="meter" aria-hidden="true"><i style="width:${Math.min(pct,100)}%"></i></div></div>
+    <div><small>Participants screened</small><b>${totals.screened}</b></div>
+    <div><small>Patient records assessed</small><b>${totals.total}</b></div>
+    <div><small>Hospital sites</small><b>${state.sites.length}</b></div>
+  </div>
+  </section>
+  <div class="overview-board">
+    <section class="site-chart">
+      <div class="row"><div><h2>Pre-screening by hospital</h2><p class="sub">${totals.total} fictional records · Select any segment to see candidates.</p></div></div>
+      <div class="chart-legend">${columns.map(([status,label])=>`<span class="${status.toLowerCase()}">${label}</span>`).join('')}</div>
+      ${state.sites.map((hospital,index)=>{
+        const tally = siteTotals[index];
+        return `<div class="chart-site"><div class="row"><h3>${esc(hospital.name)}</h3><small>${tally.total} records</small></div>
+        <div class="chart-track">${columns.filter(([, , key])=>tally[key]>0).map(([status,label,key])=>`<button class="${status.toLowerCase()}" style="width:${100*tally[key]/largestSite}%" onclick="goQueue('${hospital.id}','${status}')" aria-label="${esc(hospital.name)}, ${tally[key]} ${label.toLowerCase()}">${tally[key]}</button>`).join('')}</div></div>`;
+      }).join('')}
+    </section>
+    <section class="review-list" aria-labelledby="review-title">
+      <h2 id="review-title">Other items to review</h2>
+      <article>
+        <div class="study-id">BENGALURU EAST</div><h3>${b.backlog} records awaiting assignment</h3>
+        <p>Assign a coordinator to check records that meet the initial study criteria.</p>
+        <button class="link" onclick="goQueue('B','backlog')">Open review queue</button>
+      </article>
+      <article>
+        <div class="study-id">HYDERABAD SOUTH</div><h3>${c.screenFailed} candidates failed screening</h3>
+        <p>${count} of ${c.screenFailed} have the same recorded reason, “${esc(reason)}”.</p>
+        <button class="link" onclick="goQueue('C','Screen failed')">Inspect screen failures</button>
+      </article>
+    </section>
+  </div>
+  <div class="card"><div class="pad row"><h2>Site performance</h2><div class="tools"><button onclick="exportSummary()">Export summary</button><button class="link" onclick="navigate(2)">Protocol v${state.version}</button></div></div>
     <div class="scroll"><table><thead><tr><th>Hospital</th><th>Enrollment</th><th>Matches</th><th>To verify</th><th>Screened</th><th>Screen failures</th><th>Deadline</th></tr></thead>
     <tbody>${state.sites.map(s=>{
       const n=Trial.summary(state,s.id);
@@ -89,28 +189,29 @@ function overview() {
       <td><span class="track"><i style="width:${Math.min(100,100*n.enrolled/s.target)}%"></i></span>${n.enrolled} / ${s.target}</td>
       <td>${n.matched}</td><td>${n.verify}</td><td>${n.screened}</td><td>${n.screenFailed}</td><td>${s.deadline}</td></tr>`;
     }).join('')}</tbody></table></div>
-  </div>
-  <section><h2>Weekly review</h2><div class="grid">
-    <article><span class="pill ${a.unmapped?'warn':'good'}">Chennai · Data quality</span>
-    <h3>${a.unmapped ? a.unmapped+' unmapped lab results':'Lab mapping approved'}</h3>
-    <p>${a.unmapped?'Review the local renal code before counting potential matches.':'The site’s RENAL_24 results now contribute to eGFR checks.'}</p>
-    <button class="link" onclick="mapping()">${a.unmapped?'Review mapping':'View mapping'}</button></article>
-    <article><span class="pill">Bengaluru · Capacity</span><h3>${b.backlog} unassigned reviews</h3>
-    <p>${b.backlog?'Assign a coordinator to check records that meet the pre-screening rules.':'All current chart reviews have an owner.'}</p>
-    <button class="link" onclick="goQueue('B','backlog')">Open backlog</button></article>
-    <article><span class="pill bad">Hyderabad · Screening</span><h3>${c.screenFailed} screen failures</h3>
-    <p>${count} of ${c.screenFailed} share the leading reason “${esc(reason)}”.</p>
-    <button class="link" onclick="goQueue('C','Screen failed')">Inspect failures</button></article>
-  </div></section>`;
+  </div>`;
+}
+function compareMapping(position, current, proposal) {
+  const projected = position === 1;
+  const count = projected ? proposal : current;
+  const range = document.getElementById('mapping-slider');
+  range.value = position;
+  range.setAttribute('aria-valuetext', (projected ? 'Preview fix' : 'Original codes') + ', ' + count + ' potential matches');
+  document.getElementById('mapping-preview').dataset.state = projected ? 'proposed' : 'current';
+  document.getElementById('case-current').setAttribute('aria-pressed', String(!projected));
+  document.getElementById('case-proposed').setAttribute('aria-pressed', String(projected));
+  document.getElementById('case-count').textContent = count;
+  document.getElementById('case-caption').textContent = projected ? 'If this fix is approved' : 'Using the original lab codes';
 }
 function mapping() {
   const ids = Trial.preview(state);
-  const before = Trial.summary(state,'A').matched;
-  modal('Chennai Central · Lab mapping',`<p>Local lab code <b>RENAL_24</b> maps to <b>EGFR</b> in the study vocabulary. The fictional lab dictionary confirms an estimated filtration rate in mL/min/1.73m².</p>
-  <p>Keep protocol v${state.version} and source observations fixed. Other sites keep their own mappings.</p>
-  ${state.mapping ? pill('Approved') : `<h2>${before} → ${before+ids.length} potential matches</h2>
-  <p class="sub">${ids.length} additional matches · enrollment unchanged</p><p>${ids.join(', ')}</p>
-  <button class="primary" onclick="save(Trial.approveMapping(state),'Chennai mapping approved')">Approve mapping</button>`}`);
+  const site = Trial.summary(state,'A');
+  modal('Chennai Central lab evidence',`<p>Chennai’s lab dictionary confirms that <strong>RENAL_24</strong> measures estimated kidney function. The study uses <strong>eGFR</strong> for that same test.</p>
+  <div class="evidence-pair"><div><small>Hospital code</small><strong>RENAL_24</strong></div><div><small>Study test</small><strong>eGFR</strong></div></div>
+  ${state.mapping ? pill('Approved') : `<h3>${site.matched} current matches → ${site.matched+ids.length} projected matches</h3>
+  <p>Approval counts compatible results as evidence under the current study criteria. Site staff still confirm each candidate’s eligibility.</p>
+  ${ids.length ? `<details><summary>${ids.length} records that would become potential matches</summary><p>${ids.join(', ')}</p></details>` : ''}
+  <div class="mapping-actions"><button class="primary" onclick="save(Trial.approveMapping(state),'Chennai mapping approved')">Approve this mapping</button></div>`}`);
 }
 function rulesText(r) {
   return `Female · T2DM · age ${r.minAge}–${r.maxAge} · negative pregnancy evidence · eGFR ≥ ${r.minEgfr} mL/min/1.73m² within ${r.days} days`;
@@ -188,7 +289,7 @@ function resetDemo() {
   modal('Reset synthetic study?',`<p>Replace all local edits and imported events with the original demo records.</p><button class="primary" onclick="page=0;save(Trial.seed(),'Study reset')">Reset study</button>`);
 }
 function render() {
-  nav.innerHTML=pages.map((name,i)=>`<button ${i===page?'class="active" aria-current="page"':''} onclick="navigate(${i})">${name}</button>`).join('');
+  nav.innerHTML=pages.map(([name, icon],i)=>`<button ${i===page?'class="active" aria-current="page"':''} onclick="navigate(${i})"><span class="dock-icon icon-${icon}" aria-hidden="true"></span><span>${name}</span></button>`).join('');
   app.innerHTML=[overview,()=>queueHTML(site,filter),protocol,feeds,activity][page]()+
    `<footer><span>Fictional data · browser-local demo</span><button class="link" onclick="resetDemo()">Reset demo</button></footer>`;
 }
