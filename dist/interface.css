@@ -198,3 +198,74 @@ textarea { width: 100%; min-height: 110px; resize: vertical; }
   .study-dock button { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .record-tile { transition: none; } }
+
+/* Guided walkthrough */
+#demo-guide:not([hidden]) {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #fcfafff5;
+  border-bottom: 1px solid #ddd5eb;
+  box-shadow: 0 6px 18px #24153612;
+  backdrop-filter: blur(12px);
+}
+.guide-content {
+  width: min(1240px,calc(100% - 30px));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 10px 0;
+}
+.guide-copy {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+.guide-copy small, .dialog-tour small {
+  font: 650 11px/1.4 ui-monospace,monospace;
+  letter-spacing: .09em;
+  color: var(--action);
+}
+.guide-copy span { color: var(--dim); }
+.guide-actions { display: flex; align-items: center; gap: 12px; flex: none; }
+.guide-actions button { white-space: nowrap; }
+.dialog-tour { border-radius: 11px; padding: 12px 14px; background: #f4effc; }
+.dialog-tour p { margin: 3px 0 0; font-size: 14px; }
+@media (max-width: 700px) {
+  .guide-content { align-items: start; flex-direction: column; }
+  .guide-actions { width: 100%; justify-content: flex-end; }
+  .guide-copy span { font-size: 13px; }
+}
+
+/* The ambient layer sits behind the demo and stays stationary with reduced motion. */
+.overview-heading, .case-study { position: relative; isolation: isolate; overflow: hidden; }
+.overview-heading::before, .case-study::before {
+  content: '';
+  position: absolute;
+  inset: -22%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 22% 56%, #f3e8ffb8 0, transparent 33%),
+    radial-gradient(ellipse at 69% 49%, #ffe1d9a0 0, transparent 37%);
+}
+.case-study::before {
+  background:
+    radial-gradient(ellipse at 25% 75%, #a565b775 0, transparent 39%),
+    radial-gradient(ellipse at 80% 20%, #634cbd77 0, transparent 36%);
+}
+@keyframes ambient-drift {
+  from { transform: translate3d(-4%, 2%, 0) scale(1); }
+  to { transform: translate3d(5%, -3%, 0) scale(1.12); }
+}
+@keyframes reveal-content {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overview-heading::before, .case-study::before { animation: ambient-drift 12s ease-in-out infinite alternate; }
+  .overview-heading h1, .guide-copy, dialog[open] { animation: reveal-content .28s ease-out; }
+  .study-dock button { transition: background-color .18s ease, color .18s ease; }
+}

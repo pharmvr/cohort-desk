@@ -3,6 +3,7 @@ const key = 'cohort-desk-v1';
 const app = document.getElementById('app');
 const panel = document.getElementById('panel');
 const nav = document.getElementById('nav');
+const guide = document.getElementById('demo-guide');
 const pages = [
   ['Overview', 'overview'],
   ['Candidates', 'candidates'],
@@ -13,6 +14,13 @@ const pages = [
 let state = Trial.seed();
 let page = 0, site = 'all', filter = 'all', timer;
 let draft;
+let demoStep = -1;
+const demoSteps = [
+  ['Compare the counts', 'Drag the glove to Preview fix. Striped tiles show the records that would become potential matches.', 'Review evidence'],
+  ['Check the source', 'See why the two lab codes refer to the same kidney test and which records would change.', 'Open candidate queue'],
+  ['Inspect a candidate', 'Choose a candidate ID to see the study rules beside the recorded evidence and the current screening stage.', 'See enrollment'],
+  ['Check study progress', 'Compare the number enrolled with the target. The match preview is an earlier step in recruitment.', 'Finish demo']
+];
 try {
   const stored = localStorage.getItem(key);
   if (stored) state = JSON.parse(stored);
@@ -64,14 +72,58 @@ function goQueue(id = 'all',status = 'all') {
   app.focus({ preventScroll: true });
   window.scrollTo(0,0);
 }
-function openDemo() {
-  const slider = document.getElementById('mapping-slider');
-  const comparison = document.getElementById('mapping-preview');
-  (slider || document.getElementById('case-title')).focus({ preventScroll: true });
-  comparison.scrollIntoView({
+function scrollToDemo(id, focusId = id) {
+  const target = document.getElementById(id);
+  document.getElementById(focusId)?.focus({ preventScroll: true });
+  target?.scrollIntoView({
     block: 'center',
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
   });
+}
+function openDemo() {
+  goToDemoStep(state.mapping ? 1 : 0);
+}
+function goToDemoStep(step) {
+  panel.close();
+  demoStep = step;
+  if (step === 2) {
+    goQueue('A', state.mapping ? 'Match' : 'Verify');
+    return;
+  }
+  navigate(0);
+  if (step === 0) scrollToDemo('mapping-preview', 'mapping-slider');
+  if (step === 1) mapping();
+  if (step === 3) scrollToDemo('study-metrics-title');
+}
+function nextDemoStep() {
+  if (demoStep < demoSteps.length - 1) {
+    goToDemoStep(demoStep + 1);
+    return;
+  }
+  exitDemo();
+  navigate(0);
+  notify('Guided demo complete');
+}
+function exitDemo() {
+  demoStep = -1;
+  renderGuide();
+}
+function renderGuide() {
+  guide.hidden = demoStep < 0;
+  if (guide.hidden) {
+    guide.replaceChildren();
+    return;
+  }
+  const [title, instruction, next] = demoSteps[demoStep];
+  guide.innerHTML = `<div class="guide-content">
+    <div class="guide-copy" aria-live="polite"><small>GUIDED DEMO · ${demoStep + 1} OF ${demoSteps.length}</small>
+      <strong>${title}</strong><span>${instruction}</span></div>
+    <div class="guide-actions">
+      ${demoStep > 0 && !(demoStep === 1 && state.mapping) ? '<button class="text-action" onclick="goToDemoStep(demoStep-1)">Back</button>' : ''}
+      <button class="text-action" onclick="exitDemo()">Exit</button>
+      <button class="primary" onclick="nextDemoStep()">${next}</button>
+    </div>
+  </div>`;
 }
 function heading(title,subtitle,buttons='') {
   return `<div class="row"><div><h1>${title}</h1><p class="sub">${subtitle}</p></div><div class="tools">${buttons}</div></div>`;
@@ -106,7 +158,7 @@ function overview() {
     <h1>Find potential<br> trial participants.</h1>
     <p class="sub">See who may qualify, what’s holding up screening, and how enrollment is progressing across hospitals.</p>
     <div class="tools intro-actions">
-      <button class="primary" onclick="openDemo()">Try the live example</button>
+      <button class="primary" onclick="openDemo()">Start guided demo</button>
       <button class="text-action" onclick="ask()">Search records</button>
     </div>
   </section>
@@ -149,7 +201,7 @@ function overview() {
     </div>
   </section>
   <section class="study-metrics" aria-labelledby="study-metrics-title">
-    <div class="row metrics-heading"><h2 id="study-metrics-title">Study progress</h2><small>T2DM-01 · Type 2 diabetes</small></div>
+    <div class="row metrics-heading"><h2 id="study-metrics-title" tabindex="-1">Study progress</h2><small>T2DM-01 · Type 2 diabetes</small></div>
   <div class="ribbon">
     <div><small>Participants enrolled</small><b>${totals.enrolled}<span> / ${goal}</span></b><div class="meter" aria-hidden="true"><i style="width:${Math.min(pct,100)}%"></i></div></div>
     <div><small>Participants screened</small><b>${totals.screened}</b></div>
@@ -206,12 +258,13 @@ function compareMapping(position, current, proposal) {
 function mapping() {
   const ids = Trial.preview(state);
   const site = Trial.summary(state,'A');
-  modal('Chennai Central lab evidence',`<p>Chennai’s lab dictionary confirms that <strong>RENAL_24</strong> measures estimated kidney function. The study uses <strong>eGFR</strong> for that same test.</p>
+  modal('Chennai Central lab evidence',`${demoStep === 1 ? '<div class="dialog-tour"><small>GUIDED DEMO · 2 OF 4</small><p>Compare the hospital code with the trial’s test below. You can continue the demo with the current records.</p></div>' : ''}<p>Chennai’s lab dictionary confirms that <strong>RENAL_24</strong> measures estimated kidney function. The study uses <strong>eGFR</strong> for that same test.</p>
   <div class="evidence-pair"><div><small>Hospital code</small><strong>RENAL_24</strong></div><div><small>Study test</small><strong>eGFR</strong></div></div>
   ${state.mapping ? pill('Approved') : `<h3>${site.matched} current matches → ${site.matched+ids.length} projected matches</h3>
   <p>Approval counts compatible results as evidence under the current study criteria. Site staff still confirm each candidate’s eligibility.</p>
   ${ids.length ? `<details><summary>${ids.length} records that would become potential matches</summary><p>${ids.join(', ')}</p></details>` : ''}
-  <div class="mapping-actions"><button class="primary" onclick="save(Trial.approveMapping(state),'Chennai mapping approved')">Approve this mapping</button></div>`}`);
+  <div class="mapping-actions"><button class="${demoStep === 1 ? '' : 'primary'}" onclick="save(Trial.approveMapping(state),'Chennai mapping approved')">Approve this mapping</button></div>`}
+  ${demoStep === 1 ? '<div class="mapping-actions"><button class="primary" onclick="nextDemoStep()">Open candidate queue</button></div>' : ''}`);
 }
 function rulesText(r) {
   return `Female · T2DM · age ${r.minAge}–${r.maxAge} · negative pregnancy evidence · eGFR ≥ ${r.minEgfr} mL/min/1.73m² within ${r.days} days`;
@@ -286,9 +339,10 @@ function exportSummary() {
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
 function resetDemo() {
-  modal('Reset synthetic study?',`<p>Replace all local edits and imported events with the original demo records.</p><button class="primary" onclick="page=0;save(Trial.seed(),'Study reset')">Reset study</button>`);
+  modal('Reset synthetic study?',`<p>Replace all local edits and imported events with the original demo records.</p><button class="primary" onclick="exitDemo();page=0;save(Trial.seed(),'Study reset')">Reset study</button>`);
 }
 function render() {
+  renderGuide();
   nav.innerHTML=pages.map(([name, icon],i)=>`<button ${i===page?'class="active" aria-current="page"':''} onclick="navigate(${i})"><span class="dock-icon icon-${icon}" aria-hidden="true"></span><span>${name}</span></button>`).join('');
   app.innerHTML=[overview,()=>queueHTML(site,filter),protocol,feeds,activity][page]()+
    `<footer><span>Fictional data · browser-local demo</span><button class="link" onclick="resetDemo()">Reset demo</button></footer>`;
