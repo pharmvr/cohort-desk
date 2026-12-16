@@ -269,3 +269,68 @@ textarea { width: 100%; min-height: 110px; resize: vertical; }
   .overview-heading h1, .guide-copy, dialog[open] { animation: reveal-content .28s ease-out; }
   .study-dock button { transition: background-color .18s ease, color .18s ease; }
 }
+
+/* Motion controls, precise hover cursors, and the animated comparison wipe */
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.motion-toggle {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  color: #4b3675;
+  padding-inline: 5px;
+}
+.record-comparison { position: relative; isolation: isolate; }
+.record-projection {
+  position: absolute;
+  inset: 0;
+  background: white;
+  clip-path: inset(0 100% 0 0);
+}
+[data-state="proposed"] .record-projection { clip-path: inset(0 0 0 0); }
+.record-projection .projected-tile {
+  background: repeating-linear-gradient(135deg,#6948cc 0 5px,#8b70db 5px 8px);
+}
+.overview-heading::before {
+  background:
+    radial-gradient(ellipse at 20% 53%,#d5c1ffdc 0,transparent 36%),
+    radial-gradient(ellipse at 73% 42%,#ffd2bde8 0,transparent 37%),
+    radial-gradient(ellipse at 65% 98%,#c6d4ffcc 0,transparent 34%);
+}
+.case-study::before {
+  background:
+    radial-gradient(ellipse at 18% 90%,#ae63dbb0 0,transparent 39%),
+    radial-gradient(ellipse at 82% 16%,#7055e0b0 0,transparent 41%),
+    radial-gradient(ellipse at 70% 90%,#d7766366 0,transparent 35%);
+}
+@keyframes sweep-background {
+  from { transform: translate3d(-13%, 6%, 0) scale(1.04) rotate(-7deg); }
+  to { transform: translate3d(15%, -6%, 0) scale(1.24) rotate(10deg); }
+}
+@keyframes slide-view {
+  from { opacity: .25; transform: translateX(17px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (pointer: fine) {
+  body { cursor: url("cursor-spark.png") 4 3, default; }
+  a, button, select, summary, label[for] { cursor: url("cursor-point.png") 14 4, pointer; }
+  input:not([type="range"],[type="file"]), textarea { cursor: text; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overview-heading::before, .case-study::before { animation: sweep-background 6s ease-in-out infinite alternate; }
+  .view-surface, .guide-copy, dialog[open] { animation: slide-view .38s cubic-bezier(.18,.8,.32,1) both; }
+  .record-projection { transition: clip-path .68s cubic-bezier(.25,.8,.2,1); }
+}
+body[data-motion="paused"] .overview-heading::before,
+body[data-motion="paused"] .case-study::before { animation-play-state: paused; }
+body[data-motion="paused"] .view-surface,
+body[data-motion="paused"] .guide-copy,
+body[data-motion="paused"] dialog[open] { animation: none; }
+body[data-motion="paused"] .record-projection { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-toggle { display: none; }
+}

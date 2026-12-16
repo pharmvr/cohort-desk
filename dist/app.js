@@ -77,8 +77,14 @@ function scrollToDemo(id, focusId = id) {
   document.getElementById(focusId)?.focus({ preventScroll: true });
   target?.scrollIntoView({
     block: 'center',
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    behavior: document.body.dataset.motion === 'paused' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
   });
+}
+function toggleMotion() {
+  const paused = document.body.dataset.motion !== 'paused';
+  document.body.dataset.motion = paused ? 'paused' : 'running';
+  document.getElementById('motion-toggle').textContent = paused ? 'Resume motion' : 'Pause motion';
 }
 function openDemo() {
   goToDemoStep(state.mapping ? 1 : 0);
@@ -181,8 +187,13 @@ function overview() {
         <strong id="case-count">${a.matched}</strong>
         <div><b>Potential matches</b><span id="case-caption">${state.mapping ? 'With the approved mapping' : 'Using the original lab codes'}</span></div>
       </div>
-      <div class="record-grid" aria-hidden="true">
-        ${chennaiRecords.map(record => `<span class="record-tile ${record.status.toLowerCase()}${record.moves ? ' can-match' : ''}"></span>`).join('')}
+      <div class="record-comparison" aria-hidden="true">
+        <div class="record-grid">
+          ${chennaiRecords.map(record => `<span class="record-tile ${record.status.toLowerCase()}${record.moves ? ' can-match' : ''}"></span>`).join('')}
+        </div>
+        ${state.mapping ? '' : `<div class="record-grid record-projection">
+          ${chennaiRecords.map(record => `<span class="record-tile ${record.moves ? 'match projected-tile' : record.status.toLowerCase()}"></span>`).join('')}
+        </div>`}
       </div>
       <div class="record-legend">
         <span class="match">Potential match</span><span class="verify">Needs a check</span><span class="failed">Doesn’t match</span>
@@ -344,7 +355,7 @@ function resetDemo() {
 function render() {
   renderGuide();
   nav.innerHTML=pages.map(([name, icon],i)=>`<button ${i===page?'class="active" aria-current="page"':''} onclick="navigate(${i})"><span class="dock-icon icon-${icon}" aria-hidden="true"></span><span>${name}</span></button>`).join('');
-  app.innerHTML=[overview,()=>queueHTML(site,filter),protocol,feeds,activity][page]()+
+  app.innerHTML='<div class="view-surface">'+[overview,()=>queueHTML(site,filter),protocol,feeds,activity][page]()+'</div>'+
    `<footer><span>Fictional data · browser-local demo</span><button class="link" onclick="resetDemo()">Reset demo</button></footer>`;
 }
 render();

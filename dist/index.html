@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cohort Desk · T2DM-01</title>
-<link rel="stylesheet" href="interface.css">
+<link rel="stylesheet" href="motion-interface.css">
 <script defer src="engine.js"></script>
 <script defer src="query.js"></script>
 <script defer src="queue.js"></script>
@@ -17,7 +17,10 @@
   <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
   Cohort Desk
 </button>
-<span class="demo">Fictional study</span>
+<div class="header-actions">
+  <button id="motion-toggle" class="motion-toggle" type="button" onclick="toggleMotion()">Pause motion</button>
+  <span class="demo">Fictional study</span>
+</div>
 </div></header>
 <nav id="nav" class="study-dock" aria-label="Study tools"></nav>
 <aside id="demo-guide" aria-label="Guided demo" hidden></aside>
