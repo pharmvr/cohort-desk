@@ -23,7 +23,7 @@ let page = 0, site = 'all', filter = 'all', timer;
 let draft;
 let demoStep = -1;
 const demoSteps = [
-  ['Compare the counts', 'Drag the glove to Preview fix. Striped tiles show the records that would become potential matches.', 'Review evidence'],
+  ['Compare the counts', 'Drag the glove or select Preview fix. Striped tiles show the records that would become potential matches.', 'Review evidence'],
   ['Check the source', 'See why the two lab codes refer to the same kidney test and which records would change.', 'Open candidate queue'],
   ['Inspect a candidate', 'Choose a candidate ID to see the study rules beside the recorded evidence and the current screening stage.', 'See enrollment'],
   ['Check study progress', 'Compare the number enrolled with the target. The match preview is an earlier step in recruitment.', 'Finish demo']
@@ -96,6 +96,15 @@ function toggleMotion() {
 function openDemo() {
   goToDemoStep(state.mapping ? 1 : 0);
 }
+function quickGuide() {
+  modal('What do you want to do?',`<p class="sub">Cohort Desk helps a trial team find possible participants and see where recruitment is getting stuck. Pick a task to open the relevant tool.</p>
+  <div class="quick-guide">
+    <button onclick="openDemo()"><strong>Learn with a worked example</strong><span>See how one lab code changes Chennai’s candidate list.</span></button>
+    <button onclick="ask()"><strong>Find potential participants</strong><span>Ask a question in plain language to filter hospital records or preview a rule change.</span></button>
+    <button onclick="goQueue()"><strong>Review candidate records</strong><span>See which rules each record meets, what needs checking, and where the candidate is in screening.</span></button>
+    <button onclick="panel.close();navigate(0);scrollToDemo('study-metrics-title')"><strong>Check recruiting progress</strong><span>Compare confirmed enrollments with the target and see where each hospital needs attention.</span></button>
+  </div>`);
+}
 function goToDemoStep(step) {
   panel.close();
   demoStep = step;
@@ -121,6 +130,11 @@ function exitDemo() {
   demoStep = -1;
   renderGuide();
 }
+function openDemoCandidate() {
+  const status = state.mapping ? 'Match' : 'Verify';
+  const candidate = state.people.find(person => person.site === 'A' && Trial.evaluate(state, person).status === status);
+  if (candidate) showPerson(candidate.id);
+}
 function renderGuide() {
   guide.hidden = demoStep < 0;
   if (guide.hidden) {
@@ -128,12 +142,15 @@ function renderGuide() {
     return;
   }
   const [title, instruction, next] = demoSteps[demoStep];
+  const canInspect = demoStep === 2 && state.people.some(person =>
+    person.site === 'A' && Trial.evaluate(state, person).status === (state.mapping ? 'Match' : 'Verify'));
   guide.innerHTML = `<div class="guide-content">
     <div class="guide-copy" aria-live="polite"><small>GUIDED DEMO · ${demoStep + 1} OF ${demoSteps.length}</small>
       <strong>${title}</strong><span>${instruction}</span></div>
     <div class="guide-actions">
       ${demoStep > 0 && !(demoStep === 1 && state.mapping) ? '<button class="text-action" onclick="goToDemoStep(demoStep-1)">Back</button>' : ''}
       <button class="text-action" onclick="exitDemo()">Exit</button>
+      ${canInspect ? '<button onclick="openDemoCandidate()">Open example record</button>' : ''}
       <button class="primary" onclick="nextDemoStep()">${next}</button>
     </div>
   </div>`;
@@ -172,6 +189,7 @@ function overview() {
     <p class="sub">See who may qualify, what’s holding up screening, and how enrollment is progressing across hospitals.</p>
     <div class="tools intro-actions">
       <button class="primary" onclick="openDemo()">Start guided demo</button>
+      <button class="text-action" onclick="quickGuide()">Quick guide</button>
       <button class="text-action" onclick="ask()">Search records</button>
     </div>
   </section>

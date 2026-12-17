@@ -6,6 +6,8 @@
 
 Open the [live GitHub Pages demo](https://pharmvr.github.io/cohort-desk/) and select **Start guided demo**. Follow the on-screen steps to preview a lab code fix, inspect the evidence, open a candidate record, and compare enrollment with the study target.
 
+**Quick guide** explains these tasks at a glance and opens the tool for each one.
+
 Extract `cohort-desk.zip` and open `index.html` in a modern browser. Keep all files together. From a source checkout, open [dist/index.html](dist/index.html) directly. The dashboard runs locally without an API key, package installation or external service.
 
 Use only the supplied synthetic records and fictional events. The workspace simulates multiple roles in one browser. Anyone with the files can inspect the full dataset. It has no production permissions, clinical validation, live hospital connections or cross-hospital identity matching.

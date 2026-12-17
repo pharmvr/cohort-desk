@@ -30,3 +30,9 @@ Synthetic, browser-local demonstration. Site filters model operational views. Ru
 The comparison now follows the slider continuously. At intermediate positions, the interface displays the two actual totals and reveals the projected tiles without changing study data. Background gradients and sections move as visitors navigate and scroll. The motion control and the operating system’s reduced-motion preference govern these effects.
 
 The offline suite checks intermediate positions and both endpoints. All 24 tests passed, and the release command verified the packaged ZIP. The Codex session identified GPT-6.2-Sol for this update. Reasoning-effort telemetry was unavailable.
+
+## Competition release v1.1.0
+
+The Quick guide links each recruitment task to the appropriate tool. The guided walkthrough also gives first-time users a one-click path to an example record. The 24-test suite passed. In headless Chrome, the extracted ZIP completed the Quick guide and guided demo, including the 19-match preview, sample candidate history, enrollment view, and demo completion.
+
+The separate upload pack uses versioned Codex session records for timestamps, model and effort metadata, and reported token counts. It omits raw tool outputs and redacts private details. Earlier entries above reflect the evidence available when those milestones were recorded.
