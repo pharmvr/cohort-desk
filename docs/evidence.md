@@ -36,3 +36,7 @@ The offline suite checks intermediate positions and both endpoints. All 24 tests
 The Quick guide links each recruitment task to the appropriate tool. The guided walkthrough also gives first-time users a one-click path to an example record. The 24-test suite passed. In headless Chrome, the extracted ZIP completed the Quick guide and guided demo, including the 19-match preview, sample candidate history, enrollment view, and demo completion.
 
 The separate upload pack uses versioned Codex session records for timestamps, model and effort metadata, and reported token counts. It omits raw tool outputs and redacts private details. Earlier entries above reflect the evidence available when those milestones were recorded.
+
+## Branding and vocabulary follow-up
+
+Cohort Desk now has its own mark and separately credits Codex as a development tool. The theme switch follows the operating-system preference until the visitor chooses light or dark. Protocol now shows the local lab code, shared demo concept, and study rule together. The OHDSI vocabulary reference provides standards context for the synthetic mapping.

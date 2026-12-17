@@ -315,7 +315,16 @@ function protocol() {
   `<article class="card"><h2>Approved pre-screening criteria</h2><p>${rulesText(state.rules)}</p>
   <p>All criteria must be met. Incomplete evidence requires verification. The investigator confirms eligibility during screening.</p>
   <h2>Study vocabulary</h2><p>E11 codes represent type 2 diabetes. E10 codes fail this study’s diagnosis rule. The EGFR measurement uses a dated result and the study unit. Missing pregnancy evidence requires review.</p>
-  <button onclick="mapping()">Chennai mapping · ${state.mapping?'approved':'pending'}</button></article>`;
+  <p>The demo uses a small, ontology-inspired vocabulary. It links a hospital’s local code to a shared concept and checks the dated result against the trial rule.</p>
+  <div class="vocabulary-map" aria-label="Chennai lab code mapping">
+    <div><small>Local lab code</small><strong>RENAL_24</strong></div>
+    <span aria-hidden="true">→</span>
+    <div><small>Shared demo concept</small><strong>eGFR</strong></div>
+    <span aria-hidden="true">→</span>
+    <div><small>Study rule</small><strong>≥ ${state.rules.minEgfr} within ${state.rules.days} days</strong></div>
+  </div>
+  <div class="tools"><button onclick="mapping()">Chennai mapping · ${state.mapping?'approved':'pending'}</button>
+  <a class="link" href="https://ohdsi.github.io/CommonDataModel/vocabulary" target="_blank" rel="noopener noreferrer">OHDSI vocabulary reference</a></div></article>`;
 }
 const examples = ['Find women with T2DM aged 30 to 65, eGFR at least 50 within 60 days, negative pregnancy test','Show verification at Chennai','Show backlog at Bengaluru','Show screen failures at Hyderabad'];
 function ask() {
@@ -387,7 +396,12 @@ function render() {
   renderGuide();
   nav.innerHTML=pages.map(([name, icon],i)=>`<button ${i===page?'class="active" aria-current="page"':''} onclick="navigate(${i})"><span class="dock-icon icon-${icon}" aria-hidden="true"></span><span>${name}</span></button>`).join('');
   app.innerHTML='<div class="view-surface">'+[overview,()=>queueHTML(site,filter),protocol,feeds,activity][page]()+'</div>'+
-   `<footer><span>Fictional data · browser-local demo</span><button class="link" onclick="resetDemo()">Reset demo</button></footer>`;
+   `<footer class="site-footer">
+     <div class="footer-credit"><a class="codex-credit" href="https://openai.com/codex/"><span class="codex-symbol" aria-hidden="true"></span><span>Built with Codex</span></a>
+     <span>Fictional data · browser-local demo</span></div>
+     <div class="tools"><button id="motion-toggle" class="link motion-toggle" type="button" onclick="toggleMotion()">${document.body?.dataset.motion === 'paused' ? 'Resume motion' : 'Pause motion'}</button>
+     <button class="link" onclick="resetDemo()">Reset demo</button></div>
+   </footer>`;
   for (const section of app.querySelectorAll('[data-reveal]')) revealObserver.observe(section);
 }
 render();

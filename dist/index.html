@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cohort Desk · T2DM-01</title>
+<meta name="description" content="Find potential trial participants and see what is holding up recruitment across hospitals. Explore a synthetic study.">
+<link rel="icon" type="image/png" href="brand/cohort-desk.png">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="workbench.css">
 <script defer src="engine.js"></script>
 <script defer src="query.js"></script>
@@ -14,12 +17,12 @@
 <a class="skip-link" href="#app">Skip to content</a>
 <header class="site-header"><div class="bar">
 <button class="brand" type="button" onclick="navigate(0)" aria-label="Cohort Desk home">
-  <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+  <img class="brand-mark" src="brand/cohort-desk.png" width="39" height="39" alt="">
   Cohort Desk
 </button>
 <div class="header-actions">
-  <button id="motion-toggle" class="motion-toggle" type="button" onclick="toggleMotion()">Pause motion</button>
-  <span class="demo">Fictional study</span>
+  <a class="codex-credit" href="https://openai.com/codex/"><span class="codex-symbol" aria-hidden="true"></span><span>Built with Codex</span></a>
+  <button id="theme-toggle" class="theme-toggle" aria-label="Dark mode" aria-pressed="false" type="button" onclick="toggleTheme()"><span class="theme-icon" aria-hidden="true"></span></button>
 </div>
 </div></header>
 <nav id="nav" class="study-dock" aria-label="Study tools"></nav>

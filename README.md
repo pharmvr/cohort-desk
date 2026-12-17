@@ -1,12 +1,28 @@
+<p align="center">
+  <a href="https://pharmvr.github.io/cohort-desk/"><img src="docs/assets/cohort-desk-cover.png" alt="Cohort Desk. Explainable recruitment across hospitals. In the Chennai demo, a lab code mapping changes potential matches from 8 to 19."></a>
+</p>
+
 # Cohort Desk
 
-**Why is each hospital behind its enrollment target?** Cohort Desk lets a study lead compare three hospitals, trace a shortfall to the underlying evidence and follow a candidate through screening. It demonstrates one fictional type 2 diabetes study with 110 synthetic records, a target of 10 enrollments per hospital and a fixed review date of 15 December 2026.
+**Find potential trial participants and see why recruitment stalls.** Compare three hospitals, trace a shortfall to the underlying evidence, and follow candidates through screening. The demo runs on 110 synthetic patient records.
+
+<p>
+  <a href="https://pharmvr.github.io/cohort-desk/"><strong>Open the live demo</strong></a>
+  &nbsp;·&nbsp; <a href="https://github.com/pharmvr/cohort-desk/releases">Download an offline release</a>
+  &nbsp;·&nbsp; <a href="docs/evidence.md">Read the Codex evidence</a>
+</p>
+
+| What to try | What you’ll see |
+| --- | --- |
+| **Start guided demo** | Drag the lab-code comparison to reveal 11 additional potential matches at Chennai. |
+| **Quick guide** | Open candidate search, chart review, or enrollment progress directly. |
+| **Protocol** | Follow a local lab code through the demo vocabulary to the rule used in screening. |
 
 ## Run the demo
 
 Open the [live GitHub Pages demo](https://pharmvr.github.io/cohort-desk/) and select **Start guided demo**. Follow the on-screen steps to preview a lab code fix, inspect the evidence, open a candidate record, and compare enrollment with the study target.
 
-**Quick guide** explains these tasks at a glance and opens the tool for each one.
+The header’s theme switch follows the system preference until you choose a theme. The footer includes the motion control and demo reset.
 
 Extract `cohort-desk.zip` and open `index.html` in a modern browser. Keep all files together. From a source checkout, open [dist/index.html](dist/index.html) directly. The dashboard runs locally without an API key, package installation or external service.
 
@@ -40,7 +56,7 @@ Use these queries individually. The local parser accepts a bounded vocabulary an
 
 The [query parser](dist/query.js) translates supported phrases into a site filter or a draft rule set. The [domain engine](dist/engine.js) evaluates a snapshot against approved rules. The site queue and overview read the same state. A mapping change corrects how a site code is interpreted. A protocol change adjusts the study criteria across sites.
 
-The demo uses a small curated vocabulary and a single local mapping. It models a subset of diagnosis codes, a recorded sex field, pregnancy evidence and dated renal results. The starting fictional rules use ages 18–75 inclusive, recorded female sex, T2DM, a negative pregnancy result and eGFR at least 45 mL/min/1.73 m² within 90 days. Pregnancy is a simplified status without a collection date. Real protocols require study-specific interpretation and independent review.
+The demo uses a small, ontology-inspired vocabulary and a single local mapping. The mapping connects the synthetic hospital code `RENAL_24` to the demo’s shared eGFR concept. See the [OHDSI vocabulary guide](https://ohdsi.github.io/CommonDataModel/vocabulary) for the standards-based approach that informed the design. The demo models a subset of diagnosis codes, a recorded sex field, pregnancy evidence, and dated renal results. The starting fictional rules use ages 18–75 inclusive, recorded female sex, T2DM, a negative pregnancy result and eGFR at least 45 mL/min/1.73 m² within 90 days. Pregnancy is a simplified status without a collection date. Real protocols require study-specific interpretation and independent review.
 
 - A definite failed criterion yields **Failed**. Otherwise, missing, stale or unmapped evidence yields **Verify**. All supported checks must pass for **Match**.
 - Matches include people at later recruitment stages. Avoid adding matches and enrollments together. Backlog counts unassigned matches still at the identification stage.
@@ -98,4 +114,13 @@ See [AGENTS.md](AGENTS.md) for the engineering conventions.
 
 Browser changes persist in local storage when available. Use **Reset demo** to restore the original study.
 
-[Codex evidence pack](docs/evidence.md)
+## Built with Codex
+
+<a href="https://openai.com/codex/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dist/brand/openai-blossom-dark.png">
+    <img src="dist/brand/openai-blossom-light.png" width="30" alt="OpenAI">
+  </picture>
+</a>
+
+Cohort Desk is an independent Build with Codex Challenge project. The [Codex evidence](docs/evidence.md) documents the eight lifecycle stages, review findings, and test results. The Blossom is an OpenAI trademark, reproduced from the [official brand assets](https://openai.com/brand/) for development attribution.
