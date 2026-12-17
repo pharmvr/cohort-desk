@@ -107,7 +107,6 @@ main:focus { outline: none; }
 .record-grid { display: grid; grid-template-columns: repeat(16,minmax(0,1fr)); gap: 4px; }
 .record-tile { height: clamp(15px,1.9vw,22px); border-radius: 4px; background-color: var(--segment); transition: background-color .24s ease; }
 .record-tile.can-match { background-image: repeating-linear-gradient(135deg,transparent 0 3px,#72372840 3px 5px); }
-[data-state="proposed"] .record-tile.can-match { background-color: #5c46bd; background-image: repeating-linear-gradient(135deg,transparent 0 3px,#ffffff50 3px 5px); }
 .record-legend,.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 13px; margin: 9px 0 13px; }
 .record-legend span,.chart-legend span { font-size: 12px; color: var(--dim); }
 .record-legend span::before,.chart-legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; background: var(--segment); }
@@ -256,17 +255,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; }
     radial-gradient(ellipse at 25% 75%, #a565b775 0, transparent 39%),
     radial-gradient(ellipse at 80% 20%, #634cbd77 0, transparent 36%);
 }
-@keyframes ambient-drift {
-  from { transform: translate3d(-4%, 2%, 0) scale(1); }
-  to { transform: translate3d(5%, -3%, 0) scale(1.12); }
-}
-@keyframes reveal-content {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .overview-heading::before, .case-study::before { animation: ambient-drift 12s ease-in-out infinite alternate; }
-  .overview-heading h1, .guide-copy, dialog[open] { animation: reveal-content .28s ease-out; }
   .study-dock button { transition: background-color .18s ease, color .18s ease; }
 }
 
@@ -289,9 +278,9 @@ textarea { width: 100%; min-height: 110px; resize: vertical; }
   position: absolute;
   inset: 0;
   background: white;
-  clip-path: inset(0 100% 0 0);
+  clip-path: inset(0 calc(100% - var(--reveal, 0%)) 0 0);
 }
-[data-state="proposed"] .record-projection { clip-path: inset(0 0 0 0); }
+[data-state="compare"] .case-value strong { font-size: clamp(28px,4vw,57px); letter-spacing: -.07em; white-space: nowrap; }
 .record-projection .projected-tile {
   background: repeating-linear-gradient(135deg,#6948cc 0 5px,#8b70db 5px 8px);
 }
@@ -320,16 +309,24 @@ textarea { width: 100%; min-height: 110px; resize: vertical; }
   a, button, select, summary, label[for] { cursor: url("cursor-point.png") 14 4, pointer; }
   input:not([type="range"],[type="file"]), textarea { cursor: text; }
 }
+@keyframes reveal-section {
+  from { opacity: .42; transform: translate3d(0, 32px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .overview-heading::before, .case-study::before { animation: sweep-background 6s ease-in-out infinite alternate; }
   .view-surface, .guide-copy, dialog[open] { animation: slide-view .38s cubic-bezier(.18,.8,.32,1) both; }
   .record-projection { transition: clip-path .68s cubic-bezier(.25,.8,.2,1); }
+  .case-chart:has(#mapping-slider:active) .record-projection { transition: none; }
+  .view-surface .slide-into-view { animation: reveal-section .75s cubic-bezier(.16,1,.3,1) both; }
+  .view-surface .review-list.slide-into-view { animation-delay: .08s; }
 }
 body[data-motion="paused"] .overview-heading::before,
 body[data-motion="paused"] .case-study::before { animation-play-state: paused; }
 body[data-motion="paused"] .view-surface,
 body[data-motion="paused"] .guide-copy,
-body[data-motion="paused"] dialog[open] { animation: none; }
+body[data-motion="paused"] dialog[open],
+body[data-motion="paused"] .view-surface .slide-into-view { animation: none; }
 body[data-motion="paused"] .record-projection { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .motion-toggle { display: none; }

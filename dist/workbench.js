@@ -4,6 +4,13 @@ const app = document.getElementById('app');
 const panel = document.getElementById('panel');
 const nav = document.getElementById('nav');
 const guide = document.getElementById('demo-guide');
+const revealObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add('slide-into-view');
+    revealObserver.unobserve(entry.target);
+  }
+}, { threshold: .12 });
 const pages = [
   ['Overview', 'overview'],
   ['Candidates', 'candidates'],
@@ -168,7 +175,7 @@ function overview() {
       <button class="text-action" onclick="ask()">Search records</button>
     </div>
   </section>
-  <section class="case-study" aria-labelledby="case-title">
+  <section class="case-study" data-reveal aria-labelledby="case-title">
     <div class="case-copy">
       <div class="study-id">LIVE EXAMPLE · CHENNAI CENTRAL</div>
       <h2 id="case-title" tabindex="-1">${state.mapping ? 'Chennai’s matches are ready to review.' : 'Same test. Different code.'}</h2>
@@ -200,18 +207,18 @@ function overview() {
       </div>
       ${state.mapping ? '' : `<div class="comparison">
         <label for="mapping-slider">Drag to compare</label>
-        <input id="mapping-slider" type="range" min="0" max="1" step="1" value="0"
+        <input id="mapping-slider" type="range" min="0" max="100" step="1" value="0"
           aria-valuetext="Original codes, ${a.matched} potential matches"
           oninput="compareMapping(Number(this.value),${a.matched},${projection})">
         <div class="comparison-labels">
           <button id="case-current" aria-pressed="true" onclick="compareMapping(0,${a.matched},${projection})">Original codes</button>
-          <button id="case-proposed" aria-pressed="false" onclick="compareMapping(1,${a.matched},${projection})">Preview fix</button>
+          <button id="case-proposed" aria-pressed="false" onclick="compareMapping(100,${a.matched},${projection})">Preview fix</button>
         </div>
       </div>`}
       <p class="case-note">${state.mapping ? `${a.enrolled} enrolled at this hospital` : 'The preview shows possible matches. Enrollment is confirmed separately.'}</p>
     </div>
   </section>
-  <section class="study-metrics" aria-labelledby="study-metrics-title">
+  <section class="study-metrics" data-reveal aria-labelledby="study-metrics-title">
     <div class="row metrics-heading"><h2 id="study-metrics-title" tabindex="-1">Study progress</h2><small>T2DM-01 · Type 2 diabetes</small></div>
   <div class="ribbon">
     <div><small>Participants enrolled</small><b>${totals.enrolled}<span> / ${goal}</span></b><div class="meter" aria-hidden="true"><i style="width:${Math.min(pct,100)}%"></i></div></div>
@@ -221,7 +228,7 @@ function overview() {
   </div>
   </section>
   <div class="overview-board">
-    <section class="site-chart">
+    <section class="site-chart" data-reveal>
       <div class="row"><div><h2>Pre-screening by hospital</h2><p class="sub">${totals.total} fictional records · Select any segment to see candidates.</p></div></div>
       <div class="chart-legend">${columns.map(([status,label])=>`<span class="${status.toLowerCase()}">${label}</span>`).join('')}</div>
       ${state.sites.map((hospital,index)=>{
@@ -230,7 +237,7 @@ function overview() {
         <div class="chart-track">${columns.filter(([, , key])=>tally[key]>0).map(([status,label,key])=>`<button class="${status.toLowerCase()}" style="width:${100*tally[key]/largestSite}%" onclick="goQueue('${hospital.id}','${status}')" aria-label="${esc(hospital.name)}, ${tally[key]} ${label.toLowerCase()}">${tally[key]}</button>`).join('')}</div></div>`;
       }).join('')}
     </section>
-    <section class="review-list" aria-labelledby="review-title">
+    <section class="review-list" data-reveal aria-labelledby="review-title">
       <h2 id="review-title">Other items to review</h2>
       <article>
         <div class="study-id">BENGALURU EAST</div><h3>${b.backlog} records awaiting assignment</h3>
@@ -255,16 +262,21 @@ function overview() {
   </div>`;
 }
 function compareMapping(position, current, proposal) {
-  const projected = position === 1;
-  const count = projected ? proposal : current;
+  const view = position === 0 ? 'current' : position === 100 ? 'proposed' : 'compare';
   const range = document.getElementById('mapping-slider');
+  const preview = document.getElementById('mapping-preview');
   range.value = position;
-  range.setAttribute('aria-valuetext', (projected ? 'Preview fix' : 'Original codes') + ', ' + count + ' potential matches');
-  document.getElementById('mapping-preview').dataset.state = projected ? 'proposed' : 'current';
-  document.getElementById('case-current').setAttribute('aria-pressed', String(!projected));
-  document.getElementById('case-proposed').setAttribute('aria-pressed', String(projected));
-  document.getElementById('case-count').textContent = count;
-  document.getElementById('case-caption').textContent = projected ? 'If this fix is approved' : 'Using the original lab codes';
+  preview.style.setProperty('--reveal', position + '%');
+  range.setAttribute('aria-valuetext', view === 'compare' ? position + '% of the proposed view revealed' :
+    (view === 'proposed' ? 'Preview fix, ' + proposal : 'Original codes, ' + current) + ' potential matches');
+  if (preview.dataset.state === view) return;
+  preview.dataset.state = view;
+  document.getElementById('case-current').setAttribute('aria-pressed', String(view === 'current'));
+  document.getElementById('case-proposed').setAttribute('aria-pressed', String(view === 'proposed'));
+  document.getElementById('case-count').textContent = view === 'compare' ? current + ' → ' + proposal :
+    view === 'proposed' ? proposal : current;
+  document.getElementById('case-caption').textContent = view === 'compare' ? 'Original and projected totals' :
+    view === 'proposed' ? 'If this fix is approved' : 'Using the original lab codes';
 }
 function mapping() {
   const ids = Trial.preview(state);
@@ -353,9 +365,11 @@ function resetDemo() {
   modal('Reset synthetic study?',`<p>Replace all local edits and imported events with the original demo records.</p><button class="primary" onclick="exitDemo();page=0;save(Trial.seed(),'Study reset')">Reset study</button>`);
 }
 function render() {
+  revealObserver.disconnect();
   renderGuide();
   nav.innerHTML=pages.map(([name, icon],i)=>`<button ${i===page?'class="active" aria-current="page"':''} onclick="navigate(${i})"><span class="dock-icon icon-${icon}" aria-hidden="true"></span><span>${name}</span></button>`).join('');
   app.innerHTML='<div class="view-surface">'+[overview,()=>queueHTML(site,filter),protocol,feeds,activity][page]()+'</div>'+
    `<footer><span>Fictional data · browser-local demo</span><button class="link" onclick="resetDemo()">Reset demo</button></footer>`;
+  for (const section of app.querySelectorAll('[data-reveal]')) revealObserver.observe(section);
 }
 render();

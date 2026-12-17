@@ -24,3 +24,9 @@ Run npm run release, then open the extracted index.html. Open Review mapping at 
 ## Scope
 
 Synthetic, browser-local demonstration. Site filters model operational views. Runtime authentication, live clinical integrations and clinical validity require separate implementation and evaluation.
+
+## Motion update
+
+The comparison now follows the slider continuously. At intermediate positions, the interface displays the two actual totals and reveals the projected tiles without changing study data. Background gradients and sections move as visitors navigate and scroll. The motion control and the operating system’s reduced-motion preference govern these effects.
+
+The offline suite checks intermediate positions and both endpoints. All 24 tests passed, and the release command verified the packaged ZIP. The Codex session identified GPT-6.2-Sol for this update. Reasoning-effort telemetry was unavailable.
